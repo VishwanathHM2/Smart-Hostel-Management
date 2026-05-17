@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{common/layout :: head('Complaint Management')}"></head>
+<body th:replace="~{common/layout :: body(~{::main}, 'complaints')}">
+<main>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0">Complaint Management</h4>
+            <p class="text-muted small mb-0">Track and resolve student complaints</p>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">#</th>
+                        <th>Student</th>
+                        <th>Category</th>
+                        <th>Subject</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th class="text-center">Action</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${complaints.content}">
+                        <td class="ps-4 small text-muted" th:text="${c.id}">1</td>
+                        <td>
+                            <div class="fw-medium small" th:text="${c.student.fullName}">-</div>
+                            <div class="text-muted" style="font-size:11px;"
+                                 th:text="${c.student.room != null ? 'Room ' + c.student.room.roomNumber : 'No room'}">-</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark border small" th:text="${c.category}">-</span>
+                        </td>
+                        <td class="small" th:text="${#strings.abbreviate(c.subject, 35)}">-</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${c.priority.name() == 'URGENT'} ? 'bg-danger' :
+                                                 (${c.priority.name() == 'HIGH'} ? 'bg-warning text-dark' :
+                                                 (${c.priority.name() == 'MEDIUM'} ? 'bg-info' : 'bg-secondary'))"
+                                  th:text="${c.priority}">-</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${c.status.name() == 'RESOLVED'} ? 'bg-success' :
+                                                 (${c.status.name() == 'PENDING'} ? 'bg-warning text-dark' :
+                                                 (${c.status.name() == 'IN_PROGRESS'} ? 'bg-primary' : 'bg-danger'))"
+                                  th:text="${c.status}">-</span>
+                        </td>
+                        <td class="small text-muted"
+                            th:text="${#temporals.format(c.createdAt, 'dd MMM yyyy')}">-</td>
+                        <td class="text-center">
+                            <a th:href="@{/admin/complaints/{id}(id=${c.id})}"
+                               class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye me-1"></i>Review
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${complaints.totalElements == 0}">
+                        <td colspan="8" class="text-center text-muted py-5">
+                            <i class="bi bi-megaphone fs-1 d-block mb-2 opacity-25"></i>
+                            No complaints found
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <!-- Pagination -->
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center"
+             th:if="${complaints.totalPages > 1}">
+            <small class="text-muted">
+                Page <span th:text="${complaints.number + 1}">1</span>
+                of <span th:text="${complaints.totalPages}">1</span>
+            </small>
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" th:classappend="${complaints.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/complaints(page=${complaints.number - 1})}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item" th:classappend="${complaints.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/complaints(page=${complaints.number + 1})}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+</main>
+</body>
+</html>

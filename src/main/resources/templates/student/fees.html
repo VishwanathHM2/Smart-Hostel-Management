@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{common/layout :: head('My Fees')}"></head>
+<body th:replace="~{common/layout :: body(~{::main}, 'fees')}">
+<main>
+    <div class="mb-4">
+        <h4 class="fw-bold mb-0">Fee Details</h4>
+        <p class="text-muted small mb-0">View your hostel fee history and pending dues</p>
+    </div>
+
+    <!-- Pending Fees Alert -->
+    <div th:if="${!#lists.isEmpty(pendingFees)}"
+         class="alert alert-warning d-flex align-items-start gap-3 mb-4">
+        <i class="bi bi-exclamation-triangle-fill fs-4 mt-1"></i>
+        <div>
+            <strong>Pending Dues!</strong>
+            You have <span th:text="${#lists.size(pendingFees)}">0</span> pending fee(s).
+            Please clear your dues to avoid penalty.
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(pendingFees)}"
+         class="alert alert-success d-flex align-items-center gap-2 mb-4">
+        <i class="bi bi-check-circle-fill"></i>
+        All fees are cleared. Great job!
+    </div>
+
+    <!-- Fee Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Type</th>
+                        <th>Month/Year</th>
+                        <th>Amount</th>
+                        <th>Paid</th>
+                        <th>Balance</th>
+                        <th>Due Date</th>
+                        <th>Status</th>
+                        <th>Receipt</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="fee : ${fees}">
+                        <td class="ps-4">
+                            <span class="badge bg-light text-dark border" th:text="${fee.feeType}">-</span>
+                        </td>
+                        <td th:text="${fee.monthYear ?: '—'}">-</td>
+                        <td class="fw-medium">
+                            ₹<span th:text="${#numbers.formatDecimal(fee.amount, 0, 'COMMA', 0, 'POINT')}">0</span>
+                        </td>
+                        <td class="text-success">
+                            ₹<span th:text="${#numbers.formatDecimal(fee.paidAmount, 0, 'COMMA', 0, 'POINT')}">0</span>
+                        </td>
+                        <td th:classappend="${fee.balanceAmount.compareTo(java.math.BigDecimal.ZERO) > 0} ? 'text-danger fw-medium' : 'text-muted'">
+                            ₹<span th:text="${#numbers.formatDecimal(fee.balanceAmount, 0, 'COMMA', 0, 'POINT')}">0</span>
+                        </td>
+                        <td th:text="${#temporals.format(fee.dueDate, 'dd MMM yyyy')}">-</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${fee.status.name() == 'PAID'} ? 'bg-success' :
+                                                 (${fee.status.name() == 'OVERDUE'} ? 'bg-danger' :
+                                                 (${fee.status.name() == 'PARTIALLY_PAID'} ? 'bg-warning text-dark' : 'bg-secondary'))"
+                                  th:text="${fee.status}">-</span>
+                        </td>
+                        <td>
+                            <span th:if="${fee.receiptNumber}"
+                                  class="badge bg-success bg-opacity-15 text-success small"
+                                  th:text="${fee.receiptNumber}">-</span>
+                            <span th:if="${fee.receiptNumber == null}" class="text-muted">—</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(fees)}">
+                        <td colspan="8" class="text-center text-muted py-5">
+                            <i class="bi bi-receipt fs-1 d-block mb-2 opacity-25"></i>
+                            No fee records found
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{common/layout :: head('Student Management')}"></head>
+<body th:replace="~{common/layout :: body(~{::main}, 'students')}">
+<main>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0">Student Management</h4>
+            <p class="text-muted small mb-0">View, add and manage all hostel students</p>
+        </div>
+        <a th:href="@{/admin/students/add}" class="btn btn-primary">
+            <i class="bi bi-person-plus-fill me-1"></i>Add Student
+        </a>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body py-3">
+            <form method="get" th:action="@{/admin/students}" class="d-flex gap-2">
+                <input type="text" name="search" class="form-control" th:value="${search}"
+                       placeholder="Search by name, student ID or email..."/>
+                <button type="submit" class="btn btn-outline-primary px-4">
+                    <i class="bi bi-search"></i>
+                </button>
+                <a th:href="@{/admin/students}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i>
+                </a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Students Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Student</th>
+                        <th>ID</th>
+                        <th>Room</th>
+                        <th>Course</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="student : ${students.content}">
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-circle-sm me-3">
+                                    <span th:text="${student.firstName.substring(0,1).toUpperCase()}">A</span>
+                                </div>
+                                <div>
+                                    <div class="fw-medium small" th:text="${student.fullName}">Name</div>
+                                    <div class="text-muted" style="font-size:11px;" th:text="${student.email}">email</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><code class="small" th:text="${student.studentId}">-</code></td>
+                        <td>
+                            <span th:if="${student.room != null}"
+                                  class="badge bg-success bg-opacity-15 text-success fw-medium"
+                                  th:text="'Room ' + ${student.room.roomNumber}">-</span>
+                            <span th:if="${student.room == null}"
+                                  class="badge bg-secondary bg-opacity-15 text-secondary">Unassigned</span>
+                        </td>
+                        <td class="small text-muted" th:text="${student.course ?: '–'}">-</td>
+                        <td class="small" th:text="${student.phone}">-</td>
+                        <td>
+                            <span class="badge rounded-pill"
+                                  th:classappend="${student.status.name() == 'ACTIVE'} ? 'bg-success' : (${student.status.name() == 'SUSPENDED'} ? 'bg-danger' : 'bg-secondary')"
+                                  th:text="${student.status}">-</span>
+                        </td>
+                        <td class="text-center">
+                            <div class="btn-group btn-group-sm">
+                                <a th:href="@{/admin/students/{id}/edit(id=${student.id})}"
+                                   class="btn btn-outline-primary" title="Edit">
+                                    <i class="bi bi-pencil-fill"></i>
+                                </a>
+                                <button type="button" class="btn btn-outline-danger"
+                                        title="Checkout"
+                                        onclick="confirmDelete(this)"
+                                        th:data-id="${student.id}"
+                                        th:data-name="${student.fullName}">
+                                    <i class="bi bi-box-arrow-right"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${students.totalElements == 0}">
+                        <td colspan="7" class="text-center text-muted py-5">
+                            <i class="bi bi-people fs-1 d-block mb-2 opacity-25"></i>
+                            No students found
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="card-footer bg-white d-flex justify-content-between align-items-center">
+            <small class="text-muted">
+                Showing <span th:text="${students.numberOfElements}">0</span>
+                of <span th:text="${students.totalElements}">0</span> students
+            </small>
+            <nav th:if="${students.totalPages > 1}">
+                <ul class="pagination pagination-sm mb-0">
+                    <li class="page-item" th:classappend="${students.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/students(page=${students.number - 1}, search=${search})}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, students.totalPages - 1)}"
+                        th:classappend="${i == students.number} ? 'active'">
+                        <a class="page-link" th:href="@{/admin/students(page=${i}, search=${search})}"
+                           th:text="${i + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${students.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/admin/students(page=${students.number + 1}, search=${search})}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-semibold">Confirm Checkout</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>Are you sure you want to checkout <strong id="studentName"></strong>?
+                        This will mark them as checked out.</p>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <form id="deleteForm" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <button type="submit" class="btn btn-danger">Checkout Student</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    function confirmDelete(btn) {
+        const id = btn.getAttribute('data-id');
+        const name = btn.getAttribute('data-name');
+        document.getElementById('studentName').textContent = name;
+        document.getElementById('deleteForm').action = '/admin/students/' + id + '/delete';
+        new bootstrap.Modal(document.getElementById('deleteModal')).show();
+    }
+</script>
+</body>
+</html>

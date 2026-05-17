@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title th:text="${pageTitle != null ? pageTitle + ' | Smart Hostel' : 'Smart Hostel Management'}">Smart Hostel</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet"/>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+    <!-- Custom CSS -->
+    <link th:href="@{/css/main.css}" rel="stylesheet"/>
+</head>
+<body class="bg-light">
+
+<!-- SIDEBAR -->
+<div class="d-flex" id="wrapper">
+    <nav id="sidebar" class="sidebar-nav d-flex flex-column">
+        <!-- Brand -->
+        <div class="sidebar-brand d-flex align-items-center px-3 py-3">
+            <i class="bi bi-building fs-4 me-2 text-warning"></i>
+            <span class="fw-bold fs-5">SmartHostel</span>
+        </div>
+        <hr class="sidebar-divider my-0"/>
+
+        <!-- Admin Nav -->
+        <div sec:authorize="hasRole('ADMIN')" class="flex-grow-1 overflow-auto">
+            <div class="sidebar-section-label px-3 pt-3 pb-1">MAIN</div>
+            <ul class="nav flex-column px-2">
+                <li class="nav-item">
+                    <a class="nav-link sidebar-link" th:href="@{/admin/dashboard}"
+                       th:classappend="${activePage == 'dashboard'} ? 'active' : ''">
+                        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                    </a>
+                </li>
+            </ul>
+            <div class="sidebar-section-label px-3 pt-3 pb-1">MANAGEMENT</div>
+            <ul class="nav flex-column px-2">
+                <li class="nav-item">
+                    <a class="nav-link sidebar-link" th:href="@{/admin/students}"
+                       th:classappend="${activePage == 'students'} ? 'active' : ''">
+                        <i class="bi bi-people me-2"></i>Students
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link sidebar-link" th:href="@{/admin/rooms}"
+                       th:classappend="${activePage == 'rooms'} ? 'active' : ''">
+                        <i class="bi bi-door-open me-2"></i>Rooms
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link sidebar-link" th:href="@{/admin/complaints}"
+                       th:classappend="${activePage == 'complaints'} ? 'active' : ''">
+                        <i class="bi bi-megaphone me-2"></i>Complaints
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link sidebar-link" th:href="@{/admin/attendance}"
+                       th:classappend="${activePage == 'attendance'} ? 'active' : ''">
+                        <i class="bi bi-calendar-check me-2"></i>Attendance
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link sidebar-link" th:href="@{/admin/fees}"
+                       th:classappend="${activePage == 'fees'} ? 'active' : ''">
+                        <i class="bi bi-cash-coin me-2"></i>Fees
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link sidebar-link" th:href="@{/admin/announcements}"
+                       th:classappend="${activePage == 'announcements'} ? 'active' : ''">
+                        <i class="bi bi-bell me-2"></i>Announcements
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Student Nav -->
+        <div sec:authorize="hasRole('STUDENT')" class="flex-grow-1 overflow-auto">
+            <div class="sidebar-section-label px-3 pt-3 pb-1">MENU</div>
+            <ul class="nav flex-column px-2">
+                <li class="nav-item">
+                    <a class="nav-link sidebar-link" th:href="@{/student/dashboard}"
+                       th:classappend="${activePage == 'dashboard'} ? 'active' : ''">
+                        <i class="bi bi-house me-2"></i>Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link sidebar-link" th:href="@{/student/profile}"
+                       th:classappend="${activePage == 'profile'} ? 'active' : ''">
+                        <i class="bi bi-person-circle me-2"></i>My Profile
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link sidebar-link" th:href="@{/student/attendance}"
+                       th:classappend="${activePage == 'attendance'} ? 'active' : ''">
+                        <i class="bi bi-calendar-check me-2"></i>Attendance
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link sidebar-link" th:href="@{/student/complaints}"
+                       th:classappend="${activePage == 'complaints'} ? 'active' : ''">
+                        <i class="bi bi-megaphone me-2"></i>Complaints
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link sidebar-link" th:href="@{/student/fees}"
+                       th:classappend="${activePage == 'fees'} ? 'active' : ''">
+                        <i class="bi bi-receipt me-2"></i>My Fees
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Logout -->
+        <div class="mt-auto p-3 border-top border-secondary">
+            <div class="d-flex align-items-center mb-2">
+                <div class="avatar-circle me-2">
+                    <i class="bi bi-person-fill"></i>
+                </div>
+                <div>
+                    <div class="small fw-semibold text-white" sec:authentication="name">User</div>
+                    <div class="x-small text-muted" sec:authorize="hasRole('ADMIN')">Administrator</div>
+                    <div class="x-small text-muted" sec:authorize="hasRole('STUDENT')">Student</div>
+                </div>
+            </div>
+            <form th:action="@{/auth/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                <button type="submit" class="btn btn-outline-light btn-sm w-100">
+                    <i class="bi bi-box-arrow-right me-1"></i>Logout
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <!-- PAGE CONTENT -->
+    <div id="page-content-wrapper" class="flex-grow-1 d-flex flex-column">
+        <!-- Top Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm px-3">
+            <button class="btn btn-outline-secondary btn-sm me-3" id="sidebarToggle">
+                <i class="bi bi-list fs-5"></i>
+            </button>
+            <span class="navbar-text text-muted small" th:text="${pageTitle}"></span>
+            <div class="ms-auto d-flex align-items-center gap-2">
+                <span class="badge bg-primary rounded-pill" sec:authorize="hasRole('ADMIN')">Admin</span>
+                <span class="badge bg-success rounded-pill" sec:authorize="hasRole('STUDENT')">Student</span>
+            </div>
+        </nav>
+
+        <!-- Flash Messages -->
+        <div class="px-4 pt-3">
+            <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i>
+                <span th:text="${successMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                <span th:text="${errorMessage}"></span>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+
+        <!-- Main Content Slot -->
+        <main class="flex-grow-1 p-4" th:replace="${content}">
+            <!-- Page content injected here -->
+        </main>
+
+        <footer class="text-center py-3 text-muted small bg-white border-top">
+            &copy; 2025 Smart Hostel Management System. All rights reserved.
+        </footer>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<!-- Custom JS -->
+<script th:src="@{/js/main.js}"></script>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{common/layout :: head('Complaint Detail')}"></head>
+<body th:replace="~{common/layout :: body(~{::main}, 'complaints')}">
+<main>
+    <div class="d-flex align-items-center mb-4">
+        <a th:href="@{/admin/complaints}" class="btn btn-outline-secondary btn-sm me-3">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+            <h4 class="fw-bold mb-0">Complaint #<span th:text="${complaint.id}"></span></h4>
+            <p class="text-muted small mb-0">Review and update complaint status</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Complaint Details -->
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white border-0">
+                    <h6 class="fw-semibold mb-0">Complaint Information</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="text-muted small">Student</label>
+                            <p class="fw-medium mb-0" th:text="${complaint.studentName}">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Room</label>
+                            <p class="fw-medium mb-0" th:text="${complaint.studentRoom}">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Category</label>
+                            <p class="mb-0">
+                                <span class="badge bg-light text-dark border"
+                                      th:text="${complaint.category}">-</span>
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Priority</label>
+                            <p class="mb-0">
+                                <span class="badge"
+                                      th:classappend="${complaint.priority.name() == 'URGENT'} ? 'bg-danger' :
+                                                     (${complaint.priority.name() == 'HIGH'} ? 'bg-warning text-dark' :
+                                                     (${complaint.priority.name() == 'MEDIUM'} ? 'bg-info' : 'bg-secondary'))"
+                                      th:text="${complaint.priority}">-</span>
+                            </p>
+                        </div>
+                        <div class="col-12">
+                            <label class="text-muted small">Subject</label>
+                            <p class="fw-semibold mb-0" th:text="${complaint.subject}">-</p>
+                        </div>
+                        <div class="col-12">
+                            <label class="text-muted small">Description</label>
+                            <p class="mb-0 p-3 bg-light rounded" th:text="${complaint.description}">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small">Submitted On</label>
+                            <p class="mb-0" th:text="${#temporals.format(complaint.createdAt, 'dd MMM yyyy, hh:mm a')}">-</p>
+                        </div>
+                        <div class="col-md-6" th:if="${complaint.resolvedAt}">
+                            <label class="text-muted small">Resolved On</label>
+                            <p class="mb-0 text-success" th:text="${#temporals.format(complaint.resolvedAt, 'dd MMM yyyy, hh:mm a')}">-</p>
+                        </div>
+                        <div class="col-12" th:if="${complaint.adminRemark}">
+                            <label class="text-muted small">Admin Remark</label>
+                            <p class="mb-0 p-3 border border-primary rounded text-primary small"
+                               th:text="${complaint.adminRemark}">-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Update Status -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h6 class="fw-semibold mb-0">Update Status</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3 text-center">
+                        <span class="badge fs-6 px-3 py-2"
+                              th:classappend="${complaint.status.name() == 'RESOLVED'} ? 'bg-success' :
+                                             (${complaint.status.name() == 'PENDING'} ? 'bg-warning text-dark' :
+                                             (${complaint.status.name() == 'IN_PROGRESS'} ? 'bg-primary' : 'bg-danger'))"
+                              th:text="'Current: ' + ${complaint.status}">-</span>
+                    </div>
+                    <form th:action="@{/admin/complaints/{id}/update(id=${complaint.id})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">New Status</label>
+                            <select name="status" class="form-select">
+                                <option th:each="s : ${statuses}"
+                                        th:value="${s.name()}"
+                                        th:text="${s.name()}"
+                                        th:selected="${s == complaint.status}">-</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-medium">Admin Remark</label>
+                            <textarea name="adminRemark" class="form-control" rows="4"
+                                      placeholder="Add your response or action taken..."
+                                      th:text="${complaint.adminRemark}"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-check-circle me-1"></i>Update Complaint
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

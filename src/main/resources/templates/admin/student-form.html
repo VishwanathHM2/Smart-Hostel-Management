@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{common/layout :: head('Student Form')}"></head>
+<body th:replace="~{common/layout :: body(~{::main}, 'students')}">
+<main>
+    <div class="d-flex align-items-center mb-4">
+        <a th:href="@{/admin/students}" class="btn btn-outline-secondary btn-sm me-3">
+            <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+            <h4 class="fw-bold mb-0"
+                th:text="${studentDTO.id != null} ? 'Edit Student' : 'Add New Student'">Student Form</h4>
+            <p class="text-muted small mb-0">Fill in the student details below</p>
+        </div>
+    </div>
+
+    <form th:action="${studentDTO.id != null} ? @{/admin/students/{id}/edit(id=${studentDTO.id})} : @{/admin/students/add}"
+          method="post" th:object="${studentDTO}" novalidate>
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+
+        <div class="row g-4">
+            <!-- Personal Info -->
+            <div class="col-md-8">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-0">
+                        <h6 class="fw-semibold mb-0"><i class="bi bi-person me-2 text-primary"></i>Personal Information</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-medium">First Name <span class="text-danger">*</span></label>
+                                <input type="text" th:field="*{firstName}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('firstName')} ? 'is-invalid'"/>
+                                <div class="invalid-feedback" th:errors="*{firstName}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-medium">Last Name <span class="text-danger">*</span></label>
+                                <input type="text" th:field="*{lastName}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('lastName')} ? 'is-invalid'"/>
+                                <div class="invalid-feedback" th:errors="*{lastName}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-medium">Email <span class="text-danger">*</span></label>
+                                <input type="email" th:field="*{email}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'"/>
+                                <div class="invalid-feedback" th:errors="*{email}"></div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-medium">Phone <span class="text-danger">*</span></label>
+                                <input type="tel" th:field="*{phone}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('phone')} ? 'is-invalid'"/>
+                                <div class="invalid-feedback" th:errors="*{phone}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-medium">Gender <span class="text-danger">*</span></label>
+                                <select th:field="*{gender}" class="form-select"
+                                        th:classappend="${#fields.hasErrors('gender')} ? 'is-invalid'">
+                                    <option value="">-- Select --</option>
+                                    <option value="MALE">Male</option>
+                                    <option value="FEMALE">Female</option>
+                                    <option value="OTHER">Other</option>
+                                </select>
+                                <div class="invalid-feedback" th:errors="*{gender}"></div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-medium">Date of Birth</label>
+                                <input type="date" th:field="*{dateOfBirth}" class="form-control"/>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-medium">Blood Group</label>
+                                <select th:field="*{bloodGroup}" class="form-select">
+                                    <option value="">-- Select --</option>
+                                    <option>A+</option><option>A-</option>
+                                    <option>B+</option><option>B-</option>
+                                    <option>O+</option><option>O-</option>
+                                    <option>AB+</option><option>AB-</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-medium">Address</label>
+                                <textarea th:field="*{address}" class="form-control" rows="2"
+                                          placeholder="Full address"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Academic Info -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-0">
+                        <h6 class="fw-semibold mb-0"><i class="bi bi-book me-2 text-success"></i>Academic Information</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-medium">Course</label>
+                                <input type="text" th:field="*{course}" class="form-control"
+                                       placeholder="e.g. B.Tech Computer Science"/>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-medium">Year of Study</label>
+                                <select th:field="*{yearOfStudy}" class="form-select">
+                                    <option value="">-- Select --</option>
+                                    <option value="1">1st Year</option>
+                                    <option value="2">2nd Year</option>
+                                    <option value="3">3rd Year</option>
+                                    <option value="4">4th Year</option>
+                                </select>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label small fw-medium">College / Institution</label>
+                                <input type="text" th:field="*{college}" class="form-control"
+                                       placeholder="College name"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Emergency Contact -->
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white border-0">
+                        <h6 class="fw-semibold mb-0"><i class="bi bi-telephone me-2 text-warning"></i>Emergency Contact</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-medium">Parent / Guardian Name</label>
+                                <input type="text" th:field="*{parentName}" class="form-control"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-medium">Parent Phone</label>
+                                <input type="tel" th:field="*{parentPhone}" class="form-control"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-medium">Emergency Contact</label>
+                                <input type="tel" th:field="*{emergencyContact}" class="form-control"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel: Room & Status -->
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white border-0">
+                        <h6 class="fw-semibold mb-0"><i class="bi bi-door-open me-2 text-info"></i>Room Allocation</h6>
+                    </div>
+                    <div class="card-body">
+                        <label class="form-label small fw-medium">Assign Room</label>
+                        <select th:field="*{roomId}" class="form-select">
+                            <option value="">-- No Room --</option>
+                            <option th:each="room : ${rooms}"
+                                    th:value="${room.id}"
+                                    th:text="'Room ' + ${room.roomNumber} + ' (' + ${room.occupied} + '/' + ${room.capacity} + ')'">-</option>
+                        </select>
+                        <small class="text-muted mt-1 d-block">Only available rooms are shown.</small>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm mb-4" th:if="${studentDTO.id != null}">
+                    <div class="card-header bg-white border-0">
+                        <h6 class="fw-semibold mb-0">Status</h6>
+                    </div>
+                    <div class="card-body">
+                        <select th:field="*{status}" class="form-select">
+                            <option value="ACTIVE">Active</option>
+                            <option value="SUSPENDED">Suspended</option>
+                            <option value="CHECKED_OUT">Checked Out</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-check-circle me-1"></i>
+                        <span th:text="${studentDTO.id != null} ? 'Update Student' : 'Add Student'">Save</span>
+                    </button>
+                    <a th:href="@{/admin/students}" class="btn btn-outline-secondary">
+                        <i class="bi bi-x-circle me-1"></i>Cancel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </form>
+</main>
+</body>
+</html>

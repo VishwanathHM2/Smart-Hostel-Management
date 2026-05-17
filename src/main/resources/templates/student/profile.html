@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{common/layout :: head('My Profile')}"></head>
+<body th:replace="~{common/layout :: body(~{::main}, 'profile')}">
+<main>
+    <div class="mb-4">
+        <h4 class="fw-bold mb-0">My Profile</h4>
+        <p class="text-muted small mb-0">Your personal and hostel information</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- Profile Card -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm text-center p-4">
+                <div class="mx-auto mb-3" style="width:90px;height:90px;background:linear-gradient(135deg,#6366f1,#8b5cf6);
+                    border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;color:white;">
+                    <span th:text="${student.firstName.substring(0,1).toUpperCase()}">A</span>
+                </div>
+                <h5 class="fw-bold mb-1" th:text="${student.fullName}">Name</h5>
+                <p class="text-muted small mb-2" th:text="${student.studentId}">ID</p>
+                <span class="badge bg-success" th:text="${student.status}">ACTIVE</span>
+
+                <hr class="my-3"/>
+                <div class="text-start small">
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-door-open me-2 text-primary"></i>
+                        <span th:if="${student.room != null}" th:text="'Room ' + ${student.room.roomNumber}">Room</span>
+                        <span th:if="${student.room == null}" class="text-muted">Not Assigned</span>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-book me-2 text-primary"></i>
+                        <span th:text="${student.course ?: '–'}">Course</span>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <i class="bi bi-building me-2 text-primary"></i>
+                        <span th:text="${student.college ?: '–'}">College</span>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-calendar3 me-2 text-primary"></i>
+                        <span th:text="'Since ' + ${#temporals.format(student.admissionDate, 'dd MMM yyyy')}">Date</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Details -->
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0">
+                    <h6 class="fw-semibold mb-0">Personal Details</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3 small">
+                        <div class="col-md-6">
+                            <label class="text-muted">Full Name</label>
+                            <p class="fw-medium mb-0" th:text="${student.fullName}">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted">Date of Birth</label>
+                            <p class="fw-medium mb-0"
+                               th:text="${student.dateOfBirth != null ? #temporals.format(student.dateOfBirth, 'dd MMM yyyy') : '–'}">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted">Gender</label>
+                            <p class="fw-medium mb-0" th:text="${student.gender}">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted">Blood Group</label>
+                            <p class="fw-medium mb-0" th:text="${student.bloodGroup ?: '–'}">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted">Phone</label>
+                            <p class="fw-medium mb-0" th:text="${student.phone}">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted">Email</label>
+                            <p class="fw-medium mb-0" th:text="${student.email}">-</p>
+                        </div>
+                        <div class="col-12">
+                            <label class="text-muted">Address</label>
+                            <p class="fw-medium mb-0" th:text="${student.address ?: '–'}">-</p>
+                        </div>
+                    </div>
+                    <hr/>
+                    <h6 class="fw-semibold mb-3">Emergency Contact</h6>
+                    <div class="row g-3 small">
+                        <div class="col-md-6">
+                            <label class="text-muted">Parent / Guardian</label>
+                            <p class="fw-medium mb-0" th:text="${student.parentName ?: '–'}">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted">Parent Phone</label>
+                            <p class="fw-medium mb-0" th:text="${student.parentPhone ?: '–'}">-</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted">Emergency Contact</label>
+                            <p class="fw-medium mb-0" th:text="${student.emergencyContact ?: '–'}">-</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

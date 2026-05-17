@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{common/layout :: head('Attendance Management')}"></head>
+<body th:replace="~{common/layout :: body(~{::main}, 'attendance')}">
+<main>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold mb-0">Attendance Management</h4>
+            <p class="text-muted small mb-0">Mark and track daily student attendance</p>
+        </div>
+        <!-- Date Picker -->
+        <form method="get" th:action="@{/admin/attendance}" class="d-flex align-items-center gap-2">
+            <input type="date" name="date" class="form-control form-control-sm"
+                   th:value="${selectedDate}"
+                   style="width:160px;"/>
+            <button type="submit" class="btn btn-sm btn-primary">
+                <i class="bi bi-search me-1"></i>Load
+            </button>
+        </form>
+    </div>
+
+    <!-- Summary -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center py-3">
+                <h4 class="fw-bold text-success mb-1"
+                    th:text="${attendanceRecords.?[status.name() == 'PRESENT'].size()}">0</h4>
+                <p class="small text-muted mb-0">Present</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center py-3">
+                <h4 class="fw-bold text-danger mb-1"
+                    th:text="${attendanceRecords.?[status.name() == 'ABSENT'].size()}">0</h4>
+                <p class="small text-muted mb-0">Absent</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center py-3">
+                <h4 class="fw-bold text-warning mb-1"
+                    th:text="${attendanceRecords.?[status.name() == 'LATE'].size()}">0</h4>
+                <p class="small text-muted mb-0">Late</p>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card border-0 shadow-sm text-center py-3">
+                <h4 class="fw-bold text-info mb-1"
+                    th:text="${attendanceRecords.?[status.name() == 'LEAVE'].size()}">0</h4>
+                <p class="small text-muted mb-0">On Leave</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Table -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0">
+            <h6 class="fw-semibold mb-0">
+                Attendance for
+                <span th:text="${#temporals.format(selectedDate, 'EEEE, dd MMMM yyyy')}"></span>
+            </h6>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light">
+                    <tr>
+                        <th class="ps-4">Student</th>
+                        <th>Room</th>
+                        <th>Today's Status</th>
+                        <th class="text-center">Mark Attendance</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="student : ${students}">
+                        <td class="ps-4">
+                            <div class="fw-medium" th:text="${student.fullName}">-</div>
+                            <div class="text-muted" style="font-size:11px;"
+                                 th:text="${student.studentId}">-</div>
+                        </td>
+                        <td th:text="${student.room != null ? 'Room ' + student.room.roomNumber : '–'}">-</td>
+                        <td>
+                            <!-- Find existing record for this student -->
+                            <th:block th:with="record=${attendanceRecords.?[student.id == student.id][0]}">
+                                <span th:if="${#lists.isEmpty(attendanceRecords.?[#root.vars.student.id == student.id])}"
+                                      class="badge bg-secondary">Not Marked</span>
+                                <span th:each="r : ${attendanceRecords}"
+                                      th:if="${r.student.id == student.id}"
+                                      class="badge"
+                                      th:classappend="${r.status.name() == 'PRESENT'} ? 'bg-success' :
+                                                     (${r.status.name() == 'ABSENT'} ? 'bg-danger' :
+                                                     (${r.status.name() == 'LATE'} ? 'bg-warning text-dark' : 'bg-info'))"
+                                      th:text="${r.status}">-</span>
+                            </th:block>
+                        </td>
+                        <td class="text-center">
+                            <form th:action="@{/admin/attendance/mark}" method="post"
+                                  class="d-inline-flex align-items-center gap-2">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <input type="hidden" name="studentId" th:value="${student.id}"/>
+                                <input type="hidden" name="date" th:value="${selectedDate}"/>
+                                <select name="status" class="form-select form-select-sm" style="width:130px;">
+                                    <option th:each="s : ${statuses}"
+                                            th:value="${s.name()}"
+                                            th:text="${s.name()}">-</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-primary">Mark</button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(students)}">
+                        <td colspan="4" class="text-center text-muted py-5">No active students found</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>
+</body>
+</html>
